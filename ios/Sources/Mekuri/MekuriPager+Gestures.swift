@@ -271,13 +271,16 @@ extension MekuriPager {
 
     /// Removes the turn, never animated; the rest of a drag in progress is
     /// ignored.
-    func dropTurn() {
+    func dropTurn(landingAt index: Int?) {
         guard let turn = self.turn else { return }
         if turn.phase == .dragging {
             self.ignoresCurrentDrag = true
         }
         self.withoutAnimation {
             self.turn = nil
+            if let index {
+                self.commit(to: index)
+            }
         }
     }
 }

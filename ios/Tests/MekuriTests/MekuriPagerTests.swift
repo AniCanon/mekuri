@@ -69,6 +69,27 @@ extension MekuriPagerTests {
         #expect(!ignoring)
     }
 
+    @Test func aResizeLandsOnlyTurnsThatWillCommit() {
+        var turn = MekuriTurnState.begin(id: 1, turn: .forward, from: 2, pageCount: 5)
+        #expect(turn.landingOnResize(selection: 2) == nil)
+        turn.phase = .armed(.commit)
+        #expect(turn.landingOnResize(selection: 3) == 3)
+        #expect(turn.landingOnResize(selection: 2) == 3)
+        turn.phase = .armed(.revert)
+        #expect(turn.landingOnResize(selection: 2) == nil)
+        turn.phase = .settling(.commit)
+        #expect(turn.landingOnResize(selection: 2) == 3)
+        #expect(turn.landingOnResize(selection: 4) == 4)
+        turn.phase = .settling(.revert)
+        #expect(turn.landingOnResize(selection: 2) == nil)
+    }
+
+    @Test func aBlockedTurnHasNoLandingOnResize() {
+        var turn = MekuriTurnState.begin(id: 1, turn: .forward, from: 4, pageCount: 5)
+        turn.phase = .settling(.commit)
+        #expect(turn.landingOnResize(selection: 4) == nil)
+    }
+
     private static func edgeTrack() -> MekuriEdgeTrack {
         MekuriEdgeTrack(
             turn: .forward,

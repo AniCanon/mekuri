@@ -45,6 +45,16 @@ struct MekuriTurnState: Equatable {
 
     var isBlocked: Bool { self.targetIndex == nil }
 
+    func landingOnResize(selection: Int) -> Int? {
+        switch self.phase {
+        case .armed(.commit), .settling(.commit):
+            guard let targetIndex else { return nil }
+            return selection == self.fromIndex ? targetIndex : selection
+        case .dragging, .armed(.revert), .settling(.revert):
+            return nil
+        }
+    }
+
     /// A turn with no face to draw has nothing to lift.
     var hasLeaf: Bool { self.leafFront != nil || self.leafBack != nil }
 

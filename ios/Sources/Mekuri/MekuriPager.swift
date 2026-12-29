@@ -138,7 +138,7 @@ public struct MekuriPager<Content: View>: View {
                     self.selectionChanged(to: newValue, in: arrangement)
                 }
                 .onChange(of: proxy.size) { _, _ in
-                    self.dropTurn()
+                    self.dropTurn(landingAt: self.turn?.landingOnResize(selection: self.currentPage))
                 }
                 .transaction(value: arrangement) { transaction in
                     transaction.animation = nil
@@ -159,14 +159,11 @@ public struct MekuriPager<Content: View>: View {
     /// never written back. A curl driven by the selection lands on the
     /// selected page, not on the spread's own leading page.
     private func selectionChanged(to newValue: Int, in arrangement: MekuriArrangement) {
-        guard newValue != self.settledPage else { return }
         if self.turn != nil {
-            self.dropTurn()
-            self.withoutAnimation {
-                self.settledPage = newValue
-            }
+            self.dropTurn(landingAt: newValue)
             return
         }
+        guard newValue != self.settledPage else { return }
         switch arrangement.transition(from: self.settledPage, to: newValue) {
         case .none:
             self.withoutAnimation {
