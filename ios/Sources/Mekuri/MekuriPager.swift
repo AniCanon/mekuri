@@ -117,10 +117,14 @@ public struct MekuriPager<Content: View>: View {
             let arrangement = self.arrangement(for: proxy.size)
             self.layers(size: proxy.size, arrangement: arrangement)
                 .contentShape(Rectangle())
+                #if os(iOS)
+                .gesture(self.dragGesture(size: proxy.size, arrangement: arrangement))
+                #else
                 .gesture(
                     self.dragGesture(size: proxy.size, arrangement: arrangement),
                     including: self.pagingEnabled ? .all : .subviews
                 )
+                #endif
                 .gesture(self.tapGesture(width: proxy.size.width, height: proxy.size.height, arrangement: arrangement))
                 .sensoryFeedback(trigger: self.haptic) { _, event in
                     event?.haptic.feedback

@@ -18,7 +18,7 @@ A page-curl pager for SwiftUI and Jetpack Compose. Pages turn the way paper does
 
 - One page across the container, or a two-page spread with a real double-sided leaf when the container is wide enough.
 - Left-to-right and right-to-left reading. Page indices are always in reading order; direction only decides which edge is the spine.
-- Drag to peel, release to snap or spring back, tap an outer zone to turn, tap the centre to report to the consumer.
+- Drag horizontally to peel, release to snap or spring back, tap an outer zone to turn, tap the centre to report to the consumer.
 - Each page reads whether it is settled or being turned, so a video panel deep inside a page can stand itself down without any parent threading a flag.
 - Reduce Motion honoured: a turn becomes a cut.
 - Nothing is built outside the visible page or spread, and a settled pager evaluates nothing.

@@ -1,22 +1,36 @@
 import SwiftUI
 
 extension MekuriPager {
-    /// `size` is the container's; the grab's height picks the lifting corner
-    /// and the row whose free edge follows the finger.
+    #if os(iOS)
+    func dragGesture(size: CGSize, arrangement: MekuriArrangement) -> MekuriPan {
+        MekuriPan(isEnabled: self.pagingEnabled) { event in
+            self.handle(event, size: size, in: arrangement)
+        }
+    }
+    #else
     func dragGesture(size: CGSize, arrangement: MekuriArrangement) -> some Gesture {
         DragGesture(minimumDistance: MekuriDrag.minimumDistance, coordinateSpace: .local)
             .onChanged { value in
-                self.dragChanged(translation: value.translation, grabY: value.startLocation.y, size: size, in: arrangement)
+                self.handle(.changed(value.translation, grabY: value.startLocation.y), size: size, in: arrangement)
             }
             .onEnded { value in
-                self.dragEnded(
-                    translation: value.translation,
-                    velocity: value.velocity.width,
-                    grabY: value.startLocation.y,
-                    size: size,
-                    in: arrangement
-                )
+                let event = MekuriDrag.Event.ended(value.translation, velocity: value.velocity.width, grabY: value.startLocation.y)
+                self.handle(event, size: size, in: arrangement)
             }
+    }
+    #endif
+
+    private func handle(_ event: MekuriDrag.Event, size: CGSize, in arrangement: MekuriArrangement) {
+        switch event {
+        case .changed(let translation, let grabY):
+            self.dragChanged(translation: translation, grabY: grabY, size: size, in: arrangement)
+        case .ended(let translation, let velocity, let grabY):
+            self.dragEnded(translation: translation, velocity: velocity, grabY: grabY, size: size, in: arrangement)
+        case .cancelled:
+            if let decision = MekuriDrag.cancel(phase: self.turn?.phase, ignoring: &self.ignoresCurrentDrag) {
+                self.settle(decision: decision)
+            }
+        }
     }
 
     func tapGesture(width: CGFloat, height: CGFloat, arrangement: MekuriArrangement) -> some Gesture {

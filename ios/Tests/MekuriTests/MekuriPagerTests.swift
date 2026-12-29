@@ -47,6 +47,28 @@ extension MekuriPagerTests {
         #expect(MekuriDrag.turn(translation: CGSize(width: 0, height: 0), direction: .leftToRight) == nil)
     }
 
+    @Test func aPanUsesVelocityOnlyBeforeItMoves() {
+        let horizontal = CGPoint(x: -30, y: 10)
+        let vertical = CGPoint(x: 10, y: 30)
+        #expect(MekuriDrag.shouldBegin(translation: horizontal, velocity: vertical))
+        #expect(!MekuriDrag.shouldBegin(translation: vertical, velocity: horizontal))
+        #expect(!MekuriDrag.shouldBegin(translation: CGPoint(x: 10, y: -10), velocity: horizontal))
+        #expect(MekuriDrag.shouldBegin(translation: .zero, velocity: horizontal))
+        #expect(!MekuriDrag.shouldBegin(translation: .zero, velocity: vertical))
+        #expect(!MekuriDrag.shouldBegin(translation: .zero, velocity: .zero))
+    }
+
+    @Test func aCancelledDragRevertsOnlyTheTurnItControls() {
+        var ignoring = false
+        #expect(MekuriDrag.cancel(phase: .dragging, ignoring: &ignoring) == .revert)
+        #expect(MekuriDrag.cancel(phase: .settling(.commit), ignoring: &ignoring) == nil)
+        #expect(MekuriDrag.cancel(phase: .armed(.commit), ignoring: &ignoring) == nil)
+        ignoring = true
+        let decision = MekuriDrag.cancel(phase: nil, ignoring: &ignoring)
+        #expect(decision == nil)
+        #expect(!ignoring)
+    }
+
     private static func edgeTrack() -> MekuriEdgeTrack {
         MekuriEdgeTrack(
             turn: .forward,

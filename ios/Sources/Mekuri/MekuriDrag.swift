@@ -4,6 +4,12 @@ import CoreGraphics
 /// of horizontal travel that advances a turn; velocities are projected onto
 /// it before they reach `MekuriTurnDecision`.
 enum MekuriDrag {
+    enum Event {
+        case changed(CGSize, grabY: CGFloat)
+        case ended(CGSize, velocity: CGFloat, grabY: CGFloat)
+        case cancelled
+    }
+
     /// Points a drag must travel before it reports.
     static let minimumDistance: CGFloat = 10
 
@@ -22,6 +28,16 @@ enum MekuriDrag {
 
     static func isHorizontallyDominant(_ translation: CGSize) -> Bool {
         abs(translation.width) > abs(translation.height) * self.horizontalDominance
+    }
+
+    static func shouldBegin(translation: CGPoint, velocity: CGPoint) -> Bool {
+        let movement = translation == .zero ? velocity : translation
+        return self.isHorizontallyDominant(CGSize(width: movement.x, height: movement.y))
+    }
+
+    static func cancel(phase: MekuriTurnState.Phase?, ignoring: inout Bool) -> MekuriTurnDecision? {
+        defer { ignoring = false }
+        return !ignoring && phase == .dragging ? .revert : nil
     }
 
     static func axis(turn: MekuriTurn, direction: MekuriDirection) -> CGFloat {
